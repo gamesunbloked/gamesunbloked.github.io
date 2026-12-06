@@ -46,9 +46,29 @@ function check() {
 // Resize event listener
 window.addEventListener("resize", check);
 
-// Button click event listener
-btn.addEventListener("click", () => {
-  hlinks.classList.toggle("hidden");
+// Open / close the "More" dropdown
+function setOpen(open) {
+  hlinks.classList.toggle("hidden", !open);
+  btn.setAttribute("aria-expanded", open ? "true" : "false");
+}
+
+btn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  setOpen(hlinks.classList.contains("hidden"));
+});
+
+// Close when clicking outside or pressing Escape
+document.addEventListener("click", (e) => {
+  if (!hlinks.classList.contains("hidden") && !nav.contains(e.target)) {
+    setOpen(false);
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !hlinks.classList.contains("hidden")) {
+    setOpen(false);
+    btn.focus();
+  }
 });
 
 // Initial check
@@ -56,3 +76,14 @@ check();
 }
 
 initMenu();
+
+// Highlight the header link for the page being viewed
+(function markCurrentNavLink() {
+  const path = window.location.pathname;
+  document.querySelectorAll(".navbar-nav .nav-link").forEach((link) => {
+    if (link.getAttribute("href") === path) {
+      link.classList.add("is-current");
+      link.setAttribute("aria-current", "page");
+    }
+  });
+})();
